@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Plant Watering Scheduler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="hero">
+        <div>
+            <h1>Smart Plant Watering Scheduler</h1>
+            <p>Perceptron + Simulated Annealing (Vanilla JavaScript)</p>
+        </div>
+        <div class="hero-actions">
+            <label class="file-btn" for="datasetFile">Load Data</label>
+            <input id="datasetFile" type="file" accept=".csv,.xlsx" hidden>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="card dataset-card">
+            <h2>Dataset</h2>
+            <div class="stats-row">
+                <span id="datasetStatus" class="badge neutral">No dataset loaded</span>
+                <span id="datasetCount" class="badge">Rows: 0</span>
+            </div>
+            <div class="table-wrap">
+                <table id="datasetTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Soil Moisture</th>
+                            <th>Last Watered (h)</th>
+                            <th>Plant Type</th>
+                            <th>Label</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="muted-cell">Load a CSV/XLSX file to view records.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card train-card">
+            <h2>Perceptron Training</h2>
+            <div class="form-grid">
+                <label>
+                    Learning Rate
+                    <input id="learningRate" type="number" min="0.001" max="1" step="0.001" value="0.1">
+                </label>
+                <label>
+                    Epochs
+                    <input id="epochs" type="number" min="1" max="1000" step="1" value="50">
+                </label>
+            </div>
+            <button id="trainBtn" class="primary-btn">Train Perceptron</button>
+
+            <div class="stats-row metric-row">
+                <span class="badge">Accuracy: <strong id="accuracyOut">-</strong></span>
+                <span class="badge">Loss: <strong id="lossOut">-</strong></span>
+                <span class="badge">Epoch: <strong id="epochOut">-</strong></span>
+            </div>
+
+            <h3>Custom Prediction</h3>
+            <form id="predictForm" class="form-grid compact">
+                <label>
+                    Soil Moisture
+                    <input id="predMoisture" type="number" min="0" max="100" required>
+                </label>
+                <label>
+                    Last Watered (h)
+                    <input id="predLastWatered" type="number" min="0" max="48" required>
+                </label>
+                <label>
+                    Plant Type
+                    <select id="predPlantType" required>
+                        <option value="0">Cactus (0)</option>
+                        <option value="1">Flower (1)</option>
+                        <option value="2">Herb (2)</option>
+                    </select>
+                </label>
+                <button type="submit" class="ghost-btn">Predict</button>
+            </form>
+            <p id="predictResult" class="muted">Prediction: -</p>
+
+            <h3>Training History</h3>
+            <div id="historyLog" class="history-log">No training history yet.</div>
+        </section>
+
+        <section class="card add-card">
+            <h2>Add Plant To Garden</h2>
+            <form id="addPlantForm" class="form-grid">
+                <label>
+                    Soil Moisture
+                    <input id="plantMoisture" type="number" min="0" max="100" required>
+                </label>
+                <label>
+                    Last Watered (h)
+                    <input id="plantLastWatered" type="number" min="0" max="48" required>
+                </label>
+                <label>
+                    Plant Type
+                    <select id="plantType" required>
+                        <option value="0">Cactus (0)</option>
+                        <option value="1">Flower (1)</option>
+                        <option value="2">Herb (2)</option>
+                    </select>
+                </label>
+                <label>
+                    Position X
+                    <input id="plantX" type="number" min="0" max="100" required>
+                </label>
+                <label>
+                    Position Y
+                    <input id="plantY" type="number" min="0" max="100" required>
+                </label>
+                <button type="submit" class="primary-btn">Add Plant</button>
+            </form>
+            <p id="addPlantStatus" class="muted">Model not trained yet. New plants default to no-water until training.
+            </p>
+        </section>
+
+        <section class="card garden-card">
+            <div class="garden-head">
+                <h2>Garden Visualization</h2>
+                <div class="legend">
+                    <span><i class="dot red"></i> Needs Water</span>
+                    <span><i class="dot green"></i> No Water Needed</span>
+                    <span><i class="dot blue"></i> Selected</span>
+                </div>
+            </div>
+            <canvas id="gardenCanvas" width="820" height="460"></canvas>
+            <p class="muted">Click plant points to include/exclude in optimization route.</p>
+        </section>
+
+        <section class="card sa-card">
+            <h2>Simulated Annealing</h2>
+            <div class="form-grid">
+                <label>
+                    Initial Temperature
+                    <input id="saTemp" type="number" min="0.001" step="0.1" value="50">
+                </label>
+                <label>
+                    Cooling Rate (0-1)
+                    <input id="saCooling" type="number" min="0.001" max="0.999" step="0.001" value="0.97">
+                </label>
+                <label>
+                    Iterations
+                    <input id="saIterations" type="number" min="10" max="50000" step="10" value="1000">
+                </label>
+            </div>
+            <button id="runSaBtn" class="primary-btn">Run Optimization</button>
+            <div class="stats-row metric-row">
+                <span class="badge">Current Cost: <strong id="currentCost">-</strong></span>
+                <span class="badge">Best Cost: <strong id="bestCost">-</strong></span>
+                <span class="badge">Iteration: <strong id="iterCount">0</strong></span>
+                <span class="badge">Temperature: <strong id="tempOut">-</strong></span>
+            </div>
+            <p id="saStatus" class="muted">Ready to optimize selected plants.</p>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
